@@ -53,6 +53,9 @@ class QualityFeatures(BaseModel):
     has_training: bool = False
     has_certifications: bool = False
     has_placement_assistance: bool = False
+    has_mentorship: bool = False
+    duration: Optional[str] = None
+    has_project_involvement: bool = False
     is_direct_recruitment: bool = False
     is_promotional: bool = False
 
