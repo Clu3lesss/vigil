@@ -1,8 +1,9 @@
 from typing import Protocol, List
-from vigil.schemas.features import ExtractedFeatures, UserProfile
+from vigil.schemas.profile import UserProfile
+from vigil.schemas.opportunity import ExtractedFeatures
 
 class FeatureExtractor(Protocol):
-    def extract(self, text: str, profile: UserProfile) -> dict:
+    def extract(self, email_text: str, profile: UserProfile) -> ExtractedFeatures:
         ...
 
 class ScoringEngine(Protocol):
