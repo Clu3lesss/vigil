@@ -9,23 +9,20 @@ import re
 from typing import Optional, Literal
 
 from vigil.schemas.opportunity import ClassificationFeatures
-from vigil.features.patterns import (
-    DEGREE_KEYWORDS, BRANCH_KEYWORDS,
-    PROGRAMMING_LANGUAGES, FRAMEWORK_TOOLS,
-)
+from vigil.core.logging import get_logger
 
-logger = __import__("vigil.utils.logging_config", fromlist=["get_logger"]).get_logger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
 # Helper: detect if text mentions an internship/training program
 # ---------------------------------------------------------------------------
-INTERNSHIP_KEYWORDS: set = {
+INTERNSHIP_KEYWORDS = {
     "intern", "internship", "co-op", "trainee", "training program",
     "summer trainee", "graduate program", "entry-level",
 }
 
-TRAINING_KEYWORDS: set = {
+TRAINING_KEYWORDS = {
     "training", "upskilling", "reskilling", "skill development",
     "learning program", "mentorship program",
 }
@@ -74,7 +71,7 @@ def _extract_organization(text: str) -> Optional[str]:
     combined = " ".join(body_lines)
 
     # Patterns: "at OrgName", "by OrgName", "from OrgName" in body text
-    # Use word boundary to avoid capturing trailing periods/commas
+    # Strip trailing periods/commas from captured org name
     patterns = [
         r"\bat\s+([A-Z][a-zA-Z0-9\s&.-]{3,40}?)(?:\s|$[^\w])",
         r"\bby\s+([A-Z][a-zA-Z0-9\s&.-]{3,40}?)(?:\s|$[^\w])",
@@ -85,6 +82,8 @@ def _extract_organization(text: str) -> Optional[str]:
         match = re.search(pattern, combined, re.IGNORECASE)
         if match:
             org = match.group(1).strip()
+            # Remove trailing periods/commas
+            org = org.rstrip(".,;:")
             # Filter criteria
             if len(org) >= 3:
                 org_lower = org.lower()
@@ -114,6 +113,8 @@ def _extract_role(text: str) -> Optional[str]:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             role = match.group(1).strip()
+            # Remove trailing punctuation
+            role = role.rstrip(".,;:")
             if len(role) >= 2:
                 return role
     return None
@@ -129,6 +130,7 @@ def _extract_technical_domain(text: str) -> Optional[str]:
 
     # Check for programming languages mentioned (with word boundary)
     mentioned_langs = []
+    from vigil.extractor.patterns import PROGRAMMING_LANGUAGES
     for lang in PROGRAMMING_LANGUAGES:
         # Use regex with word boundaries for whole-word matching
         if re.search(rf"\b{re.escape(lang)}\b", lowered):
@@ -138,6 +140,7 @@ def _extract_technical_domain(text: str) -> Optional[str]:
         return ", ".join(mentioned_langs[:3])  # Return up to 3
 
     # Check for frameworks/tools (with word boundary matching)
+    from vigil.extractor.patterns import FRAMEWORK_TOOLS
     mentioned_tools = []
     for fw in FRAMEWORK_TOOLS:
         if re.search(rf"\b{re.escape(fw)}\b", lowered):

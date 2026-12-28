@@ -9,9 +9,10 @@ from datetime import datetime
 from typing import List, Optional
 
 from vigil.schemas.opportunity import DeadlineFeatures
-from vigil.features.patterns import DEADLINE_PATTERNS, URGENT_KEYWORDS, VAGUE_URGENCY_KEYWORDS
+from vigil.core.logging import get_logger
+from vigil.extractor.patterns import DEADLINE_PATTERNS, URGENT_KEYWORDS, VAGUE_URGENCY_KEYWORDS
 
-logger = __import__("vigil.utils.logging_config", fromlist=["get_logger"]).get_logger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -43,7 +44,6 @@ def _parse_deadline_date(date_str: str) -> Optional[datetime]:
                 day = int(match.group(1))
                 year = int(match.group(2))
                 if 1 <= day <= 31 and 2000 <= year <= 2100:
-                    from datetime import datetime
                     return datetime(year, month_num, day)
             except ValueError:
                 continue
@@ -57,7 +57,6 @@ def _parse_deadline_date(date_str: str) -> Optional[datetime]:
                 day = int(match.group(1))
                 year = int(match.group(2))
                 if 1 <= day <= 31 and 2000 <= year <= 2100:
-                    from datetime import datetime
                     return datetime(year, month_num, day)
             except ValueError:
                 continue
@@ -69,7 +68,6 @@ def _parse_deadline_date(date_str: str) -> Optional[datetime]:
             try:
                 year, month, day = int(match.group(1)), int(match.group(2)), int(match.group(3))
                 if 2000 <= year <= 2100 and 1 <= month <= 12 and 1 <= day <= 31:
-                    from datetime import datetime
                     return datetime(year, month, day)
             except ValueError:
                 continue
@@ -169,8 +167,7 @@ def extract_deadline(
             if any(kw in context.lower() for kw in ["deadline", "apply by", "last date"]):
                 # Create a reasonable deadline (end of that year or specified month)
                 # For now, set to Dec 31 of that year if no month specified
-                from datetime import datetime
-                deadline = datetime(year, 12, 31)
+                return datetime(year, 12, 31)
 
     # Extract application links from HTML body
     if body_html:

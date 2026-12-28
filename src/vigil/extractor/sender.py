@@ -9,9 +9,11 @@ import re
 from typing import List, Dict, Optional
 
 from vigil.schemas.opportunity import SenderInformation
-from vigil.features.patterns import FREE_EMAIL_DOMAINS, AUTH_RESULT_MAP
+from typing import Dict
+from vigil.core.logging import get_logger
+from vigil.extractor.patterns import FREE_EMAIL_DOMAINS
 
-logger = __import__("vigil.utils.logging_config", fromlist=["get_logger"]).get_logger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -56,7 +58,7 @@ def _is_free_email_domain(domain: str) -> bool:
 # ---------------------------------------------------------------------------
 # Application link domain extraction
 # ---------------------------------------------------------------------------
-def _extract_apply_link_domains(body_text: str, body_html: str) -> List[str]:
+def _extract_apply_link_domains(body_text: str, body_html: Optional[str]) -> List[str]:
     """
     Extract domains from application links found in the email body.
     """

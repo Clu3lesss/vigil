@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Literal
 from datetime import datetime
 
+
 class UserProfile(BaseModel):
     """
     Comprehensive user profile for opportunity matching.

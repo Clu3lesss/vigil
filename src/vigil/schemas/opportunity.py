@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict, model_validator
-from typing import List, Optional, Literal
+from typing import List, Optional, Literal, Dict
 from datetime import datetime
+
 
 class ClassificationFeatures(BaseModel):
     category: Literal["internship", "placement", "hackathon", "scholarship", "other"]
@@ -12,9 +13,11 @@ class ClassificationFeatures(BaseModel):
     work_mode: Optional[Literal["remote", "in-office", "hybrid"]] = None
     duration: Optional[str] = None
 
+
 class SkillFeatures(BaseModel):
     required_skills: List[str] = Field(default_factory=list)
     preferred_skills: List[str] = Field(default_factory=list)
+
 
 class EligibilityRequirements(BaseModel):
     degrees: List[str] = Field(default_factory=list)
@@ -26,6 +29,7 @@ class EligibilityRequirements(BaseModel):
     target_institutions: List[str] = Field(default_factory=list)
     location_restrictions: List[str] = Field(default_factory=list)
     original_text: Optional[str] = None
+
 
 class CompensationFeatures(BaseModel):
     type: Optional[Literal["stipend", "salary", "prize", "other"]] = None
@@ -46,6 +50,7 @@ class CompensationFeatures(BaseModel):
                 raise ValueError("min_amount cannot exceed max_amount")
         return self
 
+
 class QualityFeatures(BaseModel):
     description: Optional[str] = None
     responsibilities: List[str] = Field(default_factory=list)
@@ -59,6 +64,7 @@ class QualityFeatures(BaseModel):
     is_direct_recruitment: bool = False
     is_promotional: bool = False
 
+
 class SenderInformation(BaseModel):
     domain: Optional[str] = None
     claimed_partnerships: List[str] = Field(default_factory=list)
@@ -66,12 +72,12 @@ class SenderInformation(BaseModel):
     auth_results: Dict[str, str] = Field(default_factory=dict)
     spam_score: Optional[float] = None
 
-from typing import Dict # Added missing import
 
 class DeadlineFeatures(BaseModel):
     deadline: Optional[datetime] = None
     original_text: Optional[str] = None
     apply_links: List[str] = Field(default_factory=list)
+
 
 class ExtractedFeatures(BaseModel):
     """

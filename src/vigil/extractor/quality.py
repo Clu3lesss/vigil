@@ -9,12 +9,13 @@ import re
 from typing import List, Optional
 
 from vigil.schemas.opportunity import QualityFeatures
-from vigil.features.patterns import (
+from vigil.core.logging import get_logger
+from vigil.extractor.patterns import (
     DURATION_PATTERNS, WORK_MODE_PATTERNS,
     QUALITY_RED_FLAG_PATTERNS,
 )
 
-logger = __import__("vigil.utils.logging_config", fromlist=["get_logger"]).get_logger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

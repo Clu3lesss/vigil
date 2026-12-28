@@ -25,17 +25,17 @@ from vigil.schemas.opportunity import ExtractedFeatures, ClassificationFeatures,
 from vigil.schemas.opportunity import EligibilityRequirements, CompensationFeatures, QualityFeatures
 from vigil.schemas.opportunity import SenderInformation, DeadlineFeatures
 
-from vigil.features.classification import extract_classification
-from vigil.features.skills import extract_skills
-from vigil.features.eligibility import extract_eligibility
-from vigil.features.compensation import extract_compensation
-from vigil.features.quality import extract_quality
-from vigil.features.sender import extract_sender
-from vigil.features.deadline import extract_deadline
+from vigil.extractor.classification import extract_classification
+from vigil.extractor.skills import extract_skills
+from vigil.extractor.eligibility import extract_eligibility
+from vigil.extractor.compensation import extract_compensation
+from vigil.extractor.quality import extract_quality
+from vigil.extractor.sender import extract_sender
+from vigil.extractor.deadline import extract_deadline
 
 
 def extract_features(
-    raw_email_data: Dict[str, Any],
+    raw_email_data: dict[str, Any],
     profile: Any = None,
 ) -> ExtractedFeatures:
     """
@@ -60,7 +60,7 @@ def extract_features(
 
     Example:
         >>> from vigil.preprocessing.parser import parse_email
-        >>> from vigil.features.extractor import extract_features
+        >>> from vigil.extractor import extract_features
         >>>
         >>> raw_bytes = b"Subject: Internship\nFrom: xyz@startup.com\n\n..."
         >>> parsed = parse_email(raw_bytes)

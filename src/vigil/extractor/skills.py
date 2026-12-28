@@ -8,12 +8,13 @@ import re
 from typing import List
 
 from vigil.schemas.opportunity import SkillFeatures
-from vigil.features.patterns import (
+from vigil.core.logging import get_logger
+from vigil.extractor.patterns import (
     PROGRAMMING_LANGUAGES, FRAMEWORKS, TOOLS, FRAMEWORK_TOOLS,
     LANG_PATTERN, FRAMEWORK_PATTERN,
 )
 
-logger = __import__("vigil.utils.logging_config", fromlist=["get_logger"]).get_logger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -147,8 +148,10 @@ def _extract_required_vs_preferred(
     lowered = text.lower()
     found: set = set()
 
-    # Split text into sentences/phrases looking for skill cues
-    # Patterns for required skills
+    # Track if we found any prefix markers with trailing skill text
+    found_prefix_with_skills = False
+
+    # Extract skills near required markers
     required_prefixes = [
         r"(?:required|must|essential|mandatory|need to|required\s+skills?)",
         r"(?:position requires|role requires|applicant must)",
@@ -159,9 +162,6 @@ def _extract_required_vs_preferred(
         r"(?:preferred|nice to have|plus|bonus|desirable|wanted)",
         r"(?:good to have|a plus|added advantage)",
     ]
-
-    # Track if we found any prefix markers with trailing skill text
-    found_prefix_with_skills = False
 
     # Extract skills near required markers
     for prefix in required_prefixes:

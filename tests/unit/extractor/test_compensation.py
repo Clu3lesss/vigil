@@ -2,7 +2,7 @@
 
 import pytest
 from vigil.schemas.opportunity import CompensationFeatures
-from vigil.features.compensation import extract_compensation
+from vigil.extractor.compensation import extract_compensation
 
 
 def test_extract_min_max_amount():
@@ -22,6 +22,30 @@ def test_extract_currency():
     features = extract_compensation(email_text=email_text)
     # Currency $ is mapped to usd
     assert features.currency == "usd"
+
+
+def test_extract_indian_currency_rupees():
+    """Test Indian currency extraction with 'rupees' text."""
+    email_text = "Stipend: 50,000 rupees per month."
+    features = extract_compensation(email_text=email_text)
+    # Should extract INR currency
+    assert features.currency == "inr"
+
+
+def test_extract_indian_currency_inr_code():
+    """Test Indian currency extraction with 'INR' code."""
+    email_text = "Stipend: ₹50,000 per month."
+    features = extract_compensation(email_text=email_text)
+    # Should extract INR currency
+    assert features.currency == "inr"
+
+
+def test_extract_indian_currency_rs_code():
+    """Test Indian currency extraction with 'rs' code."""
+    email_text = "Stipend: Rs 50,000 per month."
+    features = extract_compensation(email_text=email_text)
+    # Should extract INR currency
+    assert features.currency == "inr"
 
 
 def test_extract_frequency():
